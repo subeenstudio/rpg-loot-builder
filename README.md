@@ -25,7 +25,7 @@ print-ready **PNG loot sheet** or export **JSON**.
 | `index.html` | The whole app (HTML + CSS + JS, ~83 KB). Includes commented Google AdSense placeholders. |
 | `icons.js` | 10 sample weapon icons (256 px PNG data URIs + name / rarity / ATK / description). |
 | `contact-sheet-thumb.jpg` | Small promo thumbnail of the full 60-icon pack. |
-| `screenshot.png` | Preview screenshot for the README / social cards. |
+| `screenshot.png` · `og-image.png` | Preview screenshot for the README and the 1200×630 social/OG card. |
 
 ## Run locally
 
