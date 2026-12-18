@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot Sheet Builder — Free Fantasy RPG Inventory &amp; Loot Table Maker</title>
+<meta name="description" content="Free browser-based RPG loot sheet builder for game masters and indie developers. Drag-and-drop weapon icons, edit item name, rarity, ATK and description, then export your loot table as a high-res PNG or JSON. No sign-up, works offline.">
+<meta name="theme-color" content="#0a0d15">
+<meta property="og:title" content="Loot Sheet Builder — Free Fantasy RPG Loot Table Maker">
+<meta property="og:description" content="Build a fantasy RPG inventory / loot sheet in your browser. Drag icons into slots, edit rarity, ATK and description, download PNG or JSON. 100% free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://subeenstudio.github.io/rpg-loot-builder/">
+<meta property="og:image" content="https://subeenstudio.github.io/rpg-loot-builder/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://subeenstudio.github.io/rpg-loot-builder/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 7l13 25-13 25-13-25z' fill='%23f5c451'/%3E%3Cpath d='M32 7l13 25-13 25z' fill='%23d99f2b'/%3E%3C/svg%3E">
+
+<!-- =====================================================================
+     GOOGLE ADSENSE PLACEHOLDER (head script)
+     When your AdSense account is approved, uncomment the script below and
+     replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID. Then uncomment
+     one or more ad containers marked "AD SLOT" in the body.
+
+     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+     ===================================================================== -->
+
+<style>
+:root{
+  --page-bg:#0a0d15; --panel:#121826; --line:#222c42;
+  --txt:#e8eef8; --muted:#93a2bb; --gold:#f5c451; --gold-2:#ffd978; --gold-ink:#1c1403;
+  --radius:14px;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans KR", sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background: radial-gradient(1100px 560px at 82% -10%, rgba(79,110,247,.14), transparent 60%), var(--page-bg);
+  background-attachment: fixed;
+  color:var(--txt); font-family:var(--sans); font-size:14px; line-height:1.45;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:10px 22px;background:rgba(10,13,21,.86);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:34px;height:34px;flex:none;display:block}
+.brand-name{display:block;font-weight:800;font-size:16px;letter-spacing:.2px;line-height:1.2}
+.brand-sub{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.top-cta{display:flex;align-items:center;gap:10px;flex:none}
+.top-link{color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.top-link:hover{color:var(--gold)}
+.cta-short{display:none}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;
+  border-radius:10px;border:1px solid #2a3652;background:#182236;color:var(--txt);font-weight:600;
+  cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:#1e2a44;border-color:#3a4a70}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-primary,.btn-gold{background:linear-gradient(180deg,#ffd978,#f5c451);border-color:#e0aa35;color:var(--gold-ink);font-weight:800}
+.btn-primary:hover,.btn-gold:hover{background:linear-gradient(180deg,#ffe38f,#f8ce63);border-color:#e0aa35}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn-ghost:hover{background:rgba(255,255,255,.06);border-color:transparent;color:var(--txt)}
+.btn-small{height:30px;padding:0 10px;font-size:12.5px}
+.btn-danger-ghost{background:transparent;border-color:#4a2430;color:#fca5a5;height:28px;padding:0 10px;font-size:12px}
+.btn-danger-ghost:hover{background:#3a1a24;border-color:#7f2a3a}
+
+/* ---------- workspace ---------- */
+.workspace{display:grid;grid-template-columns:262px minmax(0,1fr) 304px;gap:16px;
+  max-width:1760px;margin:0 auto;padding:16px 22px 6px;align-items:start}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.card h2{margin:0 0 10px;font-size:12.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;
+  color:var(--gold);display:flex;align-items:center;gap:8px}
+.tag{font-size:10px;font-weight:800;background:rgba(245,196,81,.14);border:1px solid rgba(245,196,81,.4);
+  color:var(--gold);border-radius:999px;padding:1px 8px;letter-spacing:.5px}
+.hint{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.45}
+
+label,.field-label{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{
+  width:100%;margin-top:5px;background:#0c1220;border:1px solid #26314a;border-radius:9px;color:var(--txt);
+  padding:8px 10px;font:inherit;font-size:13.5px;outline:none;transition:border-color .12s,box-shadow .12s}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,196,81,.16)}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+select{appearance:auto;cursor:pointer}
+.field{margin-top:10px}
+.field-label{display:block}
+.stack>*+*{margin-top:10px}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1;min-width:0}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+.theme-swatch{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:9px;
+  border:1px solid #26314a;background:#0c1220;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);text-align:left}
+.theme-swatch .sw{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.25);flex:none}
+.theme-swatch:hover{border-color:#3a4a70}
+.theme-swatch.active{border-color:var(--gold);color:var(--txt);box-shadow:0 0 0 2px rgba(245,196,81,.15)}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+.check input{width:auto;margin:0;accent-color:var(--gold)}
+.link-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px}
+.text-btn{background:none;border:none;padding:0;color:var(--gold);font-weight:700;cursor:pointer;font-size:12px}
+.text-btn:hover{text-decoration:underline}
+
+/* library */
+.library{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lib-item{position:relative;aspect-ratio:1/1;border-radius:10px;border:1px solid #26314a;
+  background:radial-gradient(circle at 50% 42%,var(--r-soft),transparent 72%),#0f1627;
+  display:flex;align-items:center;justify-content:center;padding:5px;cursor:grab;
+  transition:border-color .12s,transform .08s}
+.lib-item:hover{border-color:var(--r);transform:translateY(-1px)}
+.lib-item:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.lib-item:active{cursor:grabbing}
+.lib-item img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-select:none}
+.lib-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--r);box-shadow:0 0 6px var(--r)}
+.mini-promo{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed #26314a;font-size:12.5px;
+  font-weight:700;color:var(--gold);text-decoration:none}
+.mini-promo:hover{text-decoration:underline}
+
+/* stage / toolbar */
+.stage{min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.toolbar-group{display:flex;gap:6px;flex-wrap:wrap}
+.toolbar .btn{height:34px;padding:0 12px;font-size:13px}
+.stage-hint{margin:10px 2px 0;font-size:12px;color:var(--muted);text-align:center}
+
+/* ---------- the sheet (logical 1200px wide, scaled to fit) ---------- */
+.sheet-viewport{position:relative;width:100%;max-width:1200px;margin:0 auto}
+.sheet-scaler{position:absolute;top:0;left:0;width:1200px;transform-origin:top left}
+.sheet{position:relative;width:1200px;overflow:hidden;border-radius:22px;padding:48px 56px 36px;
+  color:var(--ink);font-family:var(--sans);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+  background:
+    radial-gradient(720px 560px at 12% -6%, var(--glow1), transparent 62%),
+    radial-gradient(680px 520px at 97% 104%, var(--glow2), transparent 60%),
+    linear-gradient(135deg, var(--bg1), var(--bg2));}
+.sheet-frame{position:absolute;inset:18px;border:1.5px solid var(--frame);border-radius:16px;pointer-events:none}
+.sheet-head{position:relative;height:96px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.sheet-title{margin:0;min-height:46px;font-family:var(--serif);font-weight:700;font-size:42px;line-height:46px;
+  color:var(--ink);max-width:860px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-sub{margin:4px 0 0;min-height:22px;font-size:17px;line-height:22px;color:var(--muted);
+  max-width:860px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-chip{flex:none;margin-top:10px;height:30px;padding:0 14px;border-radius:15px;background:var(--chip-bg);
+  border:1px solid var(--chip-border);color:var(--chip-ink);font-weight:700;font-size:12.5px;letter-spacing:1.4px;
+  display:inline-flex;align-items:center;white-space:nowrap}
+.sheet-divider{height:2px;border-radius:1px;background:linear-gradient(90deg,var(--accent),transparent 88%);opacity:.9}
+.grid{margin-top:14px;display:grid;gap:18px}
+
+.slot{position:relative;height:288px;border-radius:14px;border:1.5px solid var(--card-border);padding:12px 14px;
+  display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;-webkit-user-select:none;
+  box-shadow:0 6px 16px var(--shadow);outline:2.5px solid transparent;outline-offset:3px;
+  transition:outline-color .1s,filter .1s,opacity .1s}
+.slot.filled{border-color:var(--r-border);
+  background:radial-gradient(ellipse 85% 50% at 50% 8%, var(--r-glow), transparent 72%),
+             linear-gradient(180deg, var(--card-1), var(--card-2))}
+.slot.empty{border-style:dashed;border-color:var(--empty-border);
+  background:linear-gradient(180deg, var(--empty-bg-1), var(--empty-bg-2));box-shadow:none}
+.slot.selected{outline-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft),0 10px 24px var(--shadow);z-index:2}
+.slot.drop-hover{outline-color:var(--accent);outline-style:dashed;filter:brightness(1.12)}
+.slot.dragging{opacity:.4}
+.slot:focus-visible{outline-color:var(--accent)}
+.slot-top{width:100%;height:24px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.slot-num{font-size:12px;font-weight:600;letter-spacing:1px;color:var(--muted);line-height:1}
+.atk-pill{height:22px;padding:0 10px;border-radius:11px;background:var(--pill-bg);border:1px solid var(--pill-border);
+  color:var(--ink);font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;white-space:nowrap}
+.slot-icon{position:relative;width:140px;height:140px;flex:none;display:flex;align-items:center;justify-content:center}
+.slot-icon::before{content:"";position:absolute;inset:2px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, var(--r-glow-strong, transparent) 0%, transparent 68%)}
+.slot.empty .slot-icon::before{display:none}
+.slot-icon img{position:relative;z-index:1;width:140px;height:140px;object-fit:contain;display:block;
+  pointer-events:none;-webkit-user-drag:none}
+.empty-plus{position:relative;width:76px;height:76px;border-radius:50%;border:2px dashed var(--empty-border)}
+.empty-plus::before,.empty-plus::after{content:"";position:absolute;background:var(--muted);border-radius:2px;
+  left:50%;top:50%;transform:translate(-50%,-50%)}
+.empty-plus::before{width:24px;height:3px}
+.empty-plus::after{width:3px;height:24px}
+.icon-ph{position:relative;width:72px;height:72px;border-radius:50%;border:2px dashed var(--empty-border)}
+.icon-ph::before,.icon-ph::after{content:"";position:absolute;background:var(--muted);border-radius:2px;
+  left:50%;top:50%;transform:translate(-50%,-50%)}
+.icon-ph::before{width:22px;height:3px}
+.icon-ph::after{width:3px;height:22px}
+.slot-name{margin-top:4px;height:42px;width:100%;flex:none;font-family:var(--serif);font-weight:700;font-size:17px;
+  line-height:21px;text-align:center;color:var(--ink);overflow:hidden;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.slot-name.placeholder{color:var(--muted);font-weight:600;font-style:italic}
+.slot-name.empty-name{color:var(--muted);font-weight:600}
+.slot-rarity{margin-top:4px;height:16px;line-height:16px;flex:none;font-size:11px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--r)}
+.slot-desc{margin-top:2px;height:32px;width:100%;flex:none;font-size:12.5px;line-height:16px;text-align:center;
+  color:var(--ink-soft);opacity:.9;overflow:hidden;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.slot-desc.empty-desc{color:var(--muted);opacity:1}
+.slot-x{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.28);
+  background:#1f2940;color:#fff;font-size:15px;line-height:1;display:none;align-items:center;justify-content:center;
+  cursor:pointer;padding:0;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.slot:hover .slot-x,.slot.selected .slot-x{display:inline-flex}
+.slot-x:hover{background:#7f2a3a;border-color:#b04a5c}
+.sheet-foot{margin-top:24px;height:28px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12.5px;font-weight:500;color:var(--muted)}
+
+/* ---------- editor ---------- */
+.editor-empty{font-size:13px;color:var(--muted);padding:16px 12px;text-align:center;border:1px dashed #26314a;
+  border-radius:10px;line-height:1.5}
+.editor-slotline{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.slot-badge{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--gold)}
+.editor-form label{margin-top:10px}
+.rarity-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.rarity-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;
+  border:1px solid #26314a;background:#0c1220;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.rarity-pill i{width:8px;height:8px;border-radius:50%;background:var(--rc);display:block}
+.rarity-pill:hover{border-color:#3a4a70;color:var(--txt)}
+.rarity-pill.active{border-color:var(--rc);color:var(--txt);background:var(--rc-soft)}
+.icon-row{display:flex;gap:10px;align-items:center;margin-top:5px}
+.icon-preview{width:56px;height:56px;flex:none;border-radius:10px;border:1px solid #26314a;background:#0c1220;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;color:var(--muted)}
+.icon-preview img{width:100%;height:100%;object-fit:contain}
+.icon-actions{display:flex;flex-direction:column;gap:6px}
+.promo-mini{display:flex;gap:10px;align-items:flex-start}
+.promo-mini img{width:78px;height:71px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none}
+.promo-mini strong{font-size:13px;display:block;line-height:1.3}
+.promo-mini p{margin:3px 0 7px;font-size:11.5px;color:var(--muted);line-height:1.4}
+.promo-links{display:flex;gap:6px}
+.promo-links a{font-size:12px;font-weight:700;color:var(--gold);text-decoration:none;padding:3px 9px;
+  border:1px solid rgba(245,196,81,.4);border-radius:7px}
+.promo-links a:hover{background:rgba(245,196,81,.12)}
+
+/* ---------- bottom promo ---------- */
+.promo-banner{max-width:1760px;margin:22px auto 0;padding:0 22px}
+.promo-inner{display:flex;align-items:center;gap:22px;background:linear-gradient(120deg,#182036,#261b10 70%,#2a1d0d);
+  border:1px solid rgba(245,196,81,.35);border-radius:18px;padding:18px 22px}
+.promo-inner img{width:132px;height:120px;object-fit:cover;border-radius:12px;border:1px solid rgba(245,196,81,.35);flex:none}
+.promo-copy{flex:1;min-width:0}
+.promo-copy h3{margin:0 0 4px;font-family:var(--serif);font-size:22px;line-height:1.25}
+.promo-copy p{margin:0 0 10px;font-size:13px;color:#c9d2e3;line-height:1.5}
+.promo-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.promo-note{font-size:11.5px;color:var(--muted)}
+
+/* ads (reserved) */
+.ad-slot{max-width:1200px;margin:14px auto 0;padding:0 22px}
+.ad-slot ins{display:block}
+
+/* how-to + footer */
+.how{max-width:1760px;margin:18px auto 0;padding:0 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how .card{padding:16px}
+.how h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center}
+.how p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}
+.how .num{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;
+  background:rgba(245,196,81,.14);border:1px solid rgba(245,196,81,.4);color:var(--gold);font-weight:800;
+  font-size:11.5px;margin-right:8px;flex:none}
+.site-foot{max-width:1760px;margin:0 auto;padding:20px 22px 34px;display:flex;flex-wrap:wrap;
+  justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+.site-foot a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.site-foot a:hover{color:var(--gold)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#1d2740;border:1px solid #3a4a70;
+  color:var(--txt);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.4);
+  max-width:min(90vw,560px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1350px){
+  .workspace{grid-template-columns:1fr 1fr}
+  .stage{grid-column:1/-1;order:1}
+  .panel-right{order:2}
+  .panel-left{order:3}
+}
+@media (max-width:760px){
+  .workspace{grid-template-columns:1fr;padding:12px 12px 4px}
+  .topbar{padding:8px 12px}
+  .brand-sub{display:none}
+  .cta-full{display:none}
+  .cta-short{display:inline}
+  .promo-inner{flex-direction:column;align-items:flex-start;gap:14px}
+  .how{grid-template-columns:1fr;padding:0 12px}
+  .promo-banner{padding:0 12px}
+  .site-foot{padding:16px 12px 28px}
+  .toolbar{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#0f1628" stroke="#2a3652"/>
+      <path d="M32 7l13 25-13 25-13-25z" fill="#f5c451"/>
+      <path d="M32 7l13 25-13 25z" fill="#d99f2b"/>
+      <path d="M32 15l8 17-8 17-8-17z" fill="#0f1628" opacity=".35"/>
+    </svg>
+    <div>
+      <span class="brand-name">Loot Sheet Builder</span>
+      <span class="brand-sub">Free RPG inventory &amp; loot table maker — no sign-up</span>
+    </div>
+  </div>
+  <nav class="top-cta" aria-label="Full icon pack promotion">
+    <a class="btn btn-gold" href="https://subeenstudio.itch.io/fantasy-rpg-weapons-combat-gear-60-icons" target="_blank" rel="noopener">
+      <span class="cta-full">Get all 60+ RPG Weapon Icons ($3.99)</span>
+      <span class="cta-short">Get 60+ Icons ($3.99)</span>
+    </a>
+    <a class="top-link" href="https://payhip.com/b/bxCdq" target="_blank" rel="noopener">Payhip</a>
+  </nav>
+</header>
+
+<!-- =====================================================================
+     AD SLOT A — top leaderboard (uncomment after AdSense approval; put your
+     own data-ad-client and data-ad-slot values in place of the zeros)
+
+     <div class="ad-slot" aria-hidden="true">
+       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+     </div>
+     ===================================================================== -->
+
+<main class="workspace">
+
+  <!-- ============ LEFT: sheet settings + sample icon library ============ -->
+  <aside class="panel panel-left">
+    <section class="card">
+      <h2>Sheet settings</h2>
+      <div class="stack">
+        <label>Sheet title
+          <input type="text" id="titleInput" maxlength="42" placeholder="e.g. Goblin Warren — Loot Cache" autocomplete="off">
+        </label>
+        <label>Subtitle
+          <input type="text" id="subInput" maxlength="60" placeholder="e.g. Session 04 · Treasure &amp; Drops" autocomplete="off">
+        </label>
+        <div class="row2">
+          <label>Columns
+            <select id="colSel" aria-label="Grid columns">
+              <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </label>
+          <label>Rows
+            <select id="rowSel" aria-label="Grid rows">
+              <option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </label>
+        </div>
+        <div class="field">
+          <span class="field-label">Theme</span>
+          <div id="themeWrap" class="theme-grid"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="creditChk"> Show "Loot Sheet Builder" credit in the footer</label>
+        <div class="link-row">
+          <span style="color:var(--muted)">Saved automatically in this browser</span>
+          <button type="button" id="demoBtn" class="text-btn">Load demo sheet</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Sample icons <span class="tag">10 free</span></h2>
+      <p class="hint">Drag an icon onto any slot — or click it to place it in the selected slot.</p>
+      <div id="library" class="library"></div>
+      <a class="mini-promo" href="https://subeenstudio.itch.io/fantasy-rpg-weapons-combat-gear-60-icons" target="_blank" rel="noopener">Want the full set? 60+ icons — $3.99 →</a>
+    </section>
+  </aside>
+
+  <!-- ============ CENTER: toolbar + live sheet preview ============ -->
+  <section class="stage" aria-label="Loot sheet preview">
+    <div class="toolbar" role="toolbar" aria-label="Sheet actions">
+      <div class="toolbar-group">
+        <button type="button" id="undoBtn" class="btn" title="Undo (Ctrl+Z)">↶ Undo</button>
+        <button type="button" id="redoBtn" class="btn" title="Redo (Ctrl+Shift+Z)">↷ Redo</button>
+        <button type="button" id="rollBtn" class="btn" title="Fill every empty slot with a random sample item">🎲 Roll Loot</button>
+        <button type="button" id="clearBtn" class="btn" title="Empty every slot (undoable)">Clear Sheet</button>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" id="importBtn" class="btn" title="Import a previously exported JSON file">Import JSON</button>
+        <button type="button" id="exportJsonBtn" class="btn" title="Download the sheet as a JSON file">Export JSON</button>
+        <button type="button" id="downloadPngBtn" class="btn btn-primary" title="Download the sheet as a high-resolution PNG">⬇ Download PNG</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+
+    <div id="sheetViewport" class="sheet-viewport">
+      <div id="sheetScaler" class="sheet-scaler">
+        <div id="sheet" class="sheet">
+          <div class="sheet-frame" aria-hidden="true"></div>
+          <div class="sheet-head">
+            <div class="sheet-titles">
+              <h1 id="sheetTitle" class="sheet-title"></h1>
+              <p id="sheetSub" class="sheet-sub"></p>
+            </div>
+            <span id="sheetMeta" class="sheet-chip"></span>
+          </div>
+          <div class="sheet-divider"></div>
+          <div id="grid" class="grid"></div>
+          <div class="sheet-foot">
+            <span id="sheetCredit"></span>
+            <span id="sheetDate"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="stage-hint">Tip: drag a filled card onto another slot to swap them · click a slot to edit it · select a card and press Delete to clear it.</p>
+  </section>
+
+  <!-- ============ RIGHT: slot editor + mini promo ============ -->
+  <aside class="panel panel-right">
+    <section class="card editor">
+      <h2>Slot editor</h2>
+      <div id="editorEmpty" class="editor-empty">Click a slot on the sheet to edit its item — or drag a sample icon onto an empty slot to start.</div>
+      <form id="editorForm" class="editor-form" hidden novalidate>
+        <div class="editor-slotline">
+          <span id="edSlotBadge" class="slot-badge">SLOT 01</span>
+          <button type="button" id="edClearBtn" class="btn btn-danger-ghost">Clear slot</button>
+        </div>
+        <label>Item name
+          <input type="text" id="edName" maxlength="40" placeholder="e.g. Runeblade Longsword" autocomplete="off">
+        </label>
+        <div class="field">
+          <span class="field-label">Rarity</span>
+          <div id="edRarity" class="rarity-pills" role="radiogroup" aria-label="Rarity"></div>
+        </div>
+        <label>ATK / Power
+          <input type="number" id="edAtk" min="0" max="999" step="1" placeholder="—" inputmode="numeric">
+        </label>
+        <label>Description
+          <textarea id="edDesc" maxlength="120" rows="3" placeholder="Short effect or flavor text"></textarea>
+        </label>
+        <div class="field">
+          <span class="field-label">Icon</span>
+          <div class="icon-row">
+            <div id="edIconPreview" class="icon-preview">No icon</div>
+            <div class="icon-actions">
+              <button type="button" id="edUploadBtn" class="btn btn-small">Upload image…</button>
+              <button type="button" id="edRemoveIconBtn" class="btn btn-small btn-ghost">Remove icon</button>
+            </div>
+            <input type="file" id="edIconFile" accept="image/*" hidden>
+          </div>
+          <p class="hint" style="margin-top:8px">Square PNG works best. Uploaded icons are resized to 256px and stay in this browser.</p>
+        </div>
+      </form>
+    </section>
+
+    <section class="card promo-mini">
+      <img src="contact-sheet-thumb.jpg" alt="Preview of the 60-icon RPG weapon pack" loading="lazy">
+      <div>
+        <strong>60+ RPG Weapon Icons — $3.99</strong>
+        <p>Swords, axes, maces, bows, staffs &amp; grimoires. Transparent 512px PNG, commercial use.</p>
+        <div class="promo-links">
+          <a href="https://subeenstudio.itch.io/fantasy-rpg-weapons-combat-gear-60-icons" target="_blank" rel="noopener">Itch.io</a>
+          <a href="https://payhip.com/b/bxCdq" target="_blank" rel="noopener">Payhip</a>
+        </div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<!-- =====================================================================
+     AD SLOT B — in-content rectangle (uncomment after AdSense approval)
+
+     <div class="ad-slot" aria-hidden="true">
+       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+     </div>
+     ===================================================================== -->
+
+<section class="promo-banner" aria-label="Full icon pack">
+  <div class="promo-inner">
+    <img src="contact-sheet-thumb.jpg" alt="Contact sheet of 60 fantasy RPG weapon icons" loading="lazy">
+    <div class="promo-copy">
+      <h3>Need more than 10 icons? Get the full pack.</h3>
+      <p>60 hand-finished, transparent 512×512 PNG icons of fantasy weapons &amp; combat gear — swords, axes, maces, polearms, bows, staffs and grimoires. Personal &amp; commercial use: indie games, prototypes, game jams, streams and your own design projects.</p>
+      <div class="promo-actions">
+        <a class="btn btn-gold" href="https://subeenstudio.itch.io/fantasy-rpg-weapons-combat-gear-60-icons" target="_blank" rel="noopener">Buy on Itch.io — $3.99</a>
+        <a class="btn" href="https://payhip.com/b/bxCdq" target="_blank" rel="noopener">Buy on Payhip — $3.99</a>
+        <span class="promo-note">Instant download · 60 PNG icons · Commercial license</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" aria-label="How to use Loot Sheet Builder">
+  <div class="card">
+    <h3><span class="num">1</span>Pick a layout</h3>
+    <p>Choose a grid size (3×2 up to 5×5) and one of four themes, then give the sheet a title — a dungeon name, a boss, a session number.</p>
+  </div>
+  <div class="card">
+    <h3><span class="num">2</span>Fill the slots</h3>
+    <p>Drag the free sample weapons onto slots, or click any slot and type your own item: name, rarity, ATK and description. Upload your own icon if you like.</p>
+  </div>
+  <div class="card">
+    <h3><span class="num">3</span>Export &amp; share</h3>
+    <p>Download a crisp 2400px-wide PNG loot sheet for Discord, print or your VTT — or export JSON to keep, share or reuse with your own tools.</p>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <span>Loot Sheet Builder is a free, no-signup browser tool by SuBeen Studio. Everything runs locally in your browser — nothing is uploaded.</span>
+  <span>
+    <a href="https://subeenstudio.itch.io/fantasy-rpg-weapons-combat-gear-60-icons" target="_blank" rel="noopener">Itch.io</a> ·
+    <a href="https://payhip.com/b/bxCdq" target="_blank" rel="noopener">Payhip</a> ·
+    <a href="https://ko-fi.com/subeenstudio" target="_blank" rel="noopener">Ko-fi</a>
+  </span>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="icons.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     Constants
+     --------------------------------------------------------------- */
+  var ITCH_URL = 'https://subeenstudio.itch.io/fantasy-rpg-weapons-combat-gear-60-icons';
+  var PAYHIP_URL = 'https://payhip.com/b/bxCdq';
+
+  var RARITIES = [
+    { id: 'common',    label: 'Common' },
+    { id: 'uncommon',  label: 'Uncommon' },
+    { id: 'rare',      label: 'Rare' },
+    { id: 'epic',      label: 'Epic' },
+    { id: 'legendary', label: 'Legendary' }
+  ];
+  var RARITY_IDS = RARITIES.map(function (r) { return r.id; });
+  var RARITY_LABEL = {};
+  RARITIES.forEach(function (r) { RARITY_LABEL[r.id] = r.label; });
+
+  // Page-level rarity colours (used for the library tiles & editor pills)
+  var PAGE_RARITY = { common: '#a3b1c6', uncommon: '#4ade80', rare: '#38bdf8', epic: '#c084fc', legendary: '#fbbf24' };
+
+  // Sheet themes. Every colour and metric here is used by BOTH the DOM preview
+  // (via CSS variables) and the canvas PNG export, so the export matches the preview.
+  var THEMES = {
+    obsidian: {
+      label: 'Obsidian Night',
+      bg1: '#0a1020', bg2: '#131c33', glow1: '#4f6ef7', glow1A: 0.16, glow2: '#f5c451', glow2A: 0.10,
+      ink: '#f3f6fb', inkSoft: '#c9d4e6', muted: '#8fa0ba',
+      accent: '#f5c451', accentSoft: 'rgba(245,196,81,0.18)',
+      card1: '#1a2540', card2: '#121b31', cardBorder: 'rgba(148,163,184,0.22)',
+      frame: 'rgba(245,196,81,0.32)',
+      chipBg: 'rgba(245,196,81,0.10)', chipBorder: 'rgba(245,196,81,0.45)', chipInk: '#f5c451',
+      pillBg: 'rgba(255,255,255,0.06)', pillBorder: 'rgba(255,255,255,0.14)',
+      emptyBg: 'rgba(255,255,255,0.02)',
+      emptyBg1: 'rgba(255,255,255,0.035)', emptyBg2: 'rgba(255,255,255,0.012)', emptyBorder: 'rgba(148,163,184,0.34)',
+      shadow: 'rgba(0,0,0,0.35)',
+      rarity: { common: '#a3b1c6', uncommon: '#4ade80', rare: '#38bdf8', epic: '#c084fc', legendary: '#fbbf24' }
+    },
+    parchment: {
+      label: 'Parchment',
+      bg1: '#f7eedb', bg2: '#ead7b4', glow1: '#ffffff', glow1A: 0.55, glow2: '#b07432', glow2A: 0.16,
+      ink: '#2f2114', inkSoft: '#4a3622', muted: '#7d6448',
+      accent: '#8a4b1f', accentSoft: 'rgba(138,75,31,0.16)',
+      card1: '#fffaf0', card2: '#f6ebd3', cardBorder: 'rgba(120,85,45,0.22)',
+      frame: 'rgba(120,70,30,0.38)',
+      chipBg: 'rgba(138,75,31,0.09)', chipBorder: 'rgba(138,75,31,0.45)', chipInk: '#7a3f16',
+      pillBg: 'rgba(90,60,25,0.08)', pillBorder: 'rgba(90,60,25,0.22)',
+      emptyBg: 'rgba(255,255,255,0.35)',
+      emptyBg1: 'rgba(255,255,255,0.45)', emptyBg2: 'rgba(255,255,255,0.22)', emptyBorder: 'rgba(120,85,45,0.38)',
+      shadow: 'rgba(92,62,22,0.18)',
+      rarity: { common: '#6b7280', uncommon: '#15803d', rare: '#0369a1', epic: '#7e22ce', legendary: '#b45309' }
+    },
+    emerald: {
+      label: 'Emerald Grove',
+      bg1: '#07160f', bg2: '#0f2b1e', glow1: '#4ade80', glow1A: 0.12, glow2: '#d9b45a', glow2A: 0.10,
+      ink: '#eef7f1', inkSoft: '#c4dbc9', muted: '#86aa93',
+      accent: '#d9b45a', accentSoft: 'rgba(217,180,90,0.18)',
+      card1: '#143525', card2: '#0e271a', cardBorder: 'rgba(167,243,208,0.18)',
+      frame: 'rgba(217,180,90,0.34)',
+      chipBg: 'rgba(217,180,90,0.10)', chipBorder: 'rgba(217,180,90,0.45)', chipInk: '#e3c476',
+      pillBg: 'rgba(255,255,255,0.06)', pillBorder: 'rgba(255,255,255,0.14)',
+      emptyBg: 'rgba(255,255,255,0.02)',
+      emptyBg1: 'rgba(255,255,255,0.035)', emptyBg2: 'rgba(255,255,255,0.012)', emptyBorder: 'rgba(167,243,208,0.28)',
+      shadow: 'rgba(0,0,0,0.35)',
+      rarity: { common: '#a3b3a8', uncommon: '#86efac', rare: '#38bdf8', epic: '#c084fc', legendary: '#fbbf24' }
+    },
+    crimson: {
+      label: 'Royal Crimson',
+      bg1: '#170a0f', bg2: '#2b1019', glow1: '#f87171', glow1A: 0.12, glow2: '#f0b95b', glow2A: 0.10,
+      ink: '#fdf2f2', inkSoft: '#e6c8c8', muted: '#b08e93',
+      accent: '#f0b95b', accentSoft: 'rgba(240,185,91,0.18)',
+      card1: '#321724', card2: '#25101c', cardBorder: 'rgba(251,191,191,0.18)',
+      frame: 'rgba(240,185,91,0.34)',
+      chipBg: 'rgba(240,185,91,0.10)', chipBorder: 'rgba(240,185,91,0.45)', chipInk: '#f3c674',
+      pillBg: 'rgba(255,255,255,0.06)', pillBorder: 'rgba(255,255,255,0.14)',
+      emptyBg: 'rgba(255,255,255,0.02)',
+      emptyBg1: 'rgba(255,255,255,0.035)', emptyBg2: 'rgba(255,255,255,0.012)', emptyBorder: 'rgba(251,191,191,0.26)',
+      shadow: 'rgba(0,0,0,0.35)',
+      rarity: { common: '#a5adb8', uncommon: '#4ade80', rare: '#38bdf8', epic: '#c084fc', legendary: '#fbbf24' }
+    }
+  };
+  var THEME_IDS = Object.keys(THEMES);
+
+  // Logical layout of the 1200px-wide sheet (shared by CSS preview + canvas export)
+  var L = { W: 1200, padX: 56, padTop: 48, headH: 112, gap: 18, cardH: 288, footGap: 24, footH: 28, padBottom: 36 };
+
+  var STORAGE_KEY = 'loot-sheet-builder:v1';
+  var DEMO = { title: 'Goblin Warren — Loot Cache', subtitle: 'Session 04 · Treasure & Drops', theme: 'obsidian', columns: 4, rows: 3, showCredit: true };
+
+  var SANS = '"Segoe UI", -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif';
+  var SERIF = 'Georgia, "Times New Roman", serif';
+
+  /* ---------------------------------------------------------------
+     Small helpers
+     --------------------------------------------------------------- */
+  function $(id) { return document.getElementById(id); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function rgbOf(hex) {
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgba(hex, a) { var c = rgbOf(hex); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function formatDate(d) {
+    try { return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    catch (e) { return ''; }
+  }
+
+  var SAMPLES = Array.isArray(window.LOOT_SAMPLE_ICONS) ? window.LOOT_SAMPLE_ICONS : [];
+  function sampleById(id) { for (var i = 0; i < SAMPLES.length; i++) if (SAMPLES[i].id === id) return SAMPLES[i]; return null; }
+
+  /* ---------------------------------------------------------------
+     State
+     --------------------------------------------------------------- */
+  var state = null;
+  var selected = null;        // index of the selected slot, or null
+  var history = [];           // array of JSON snapshots
+  var histPos = -1;
+  var typingTop = null;       // history index that belongs to the current typing session
+  var dragIndex = null;
+  var iconImages = {};        // sample id -> HTMLImageElement
+  var customImages = {};      // dataURL -> HTMLImageElement
+  var saveTimer = null;
+
+  function sampleToItem(s) { return { name: s.name, rarity: s.rarity, atk: s.atk, desc: s.desc, icon: s.id, src: null }; }
+
+  function demoState() {
+    var size = DEMO.columns * DEMO.rows;
+    var items = new Array(size).fill(null);
+    for (var i = 0; i < SAMPLES.length && i < size; i++) items[i] = sampleToItem(SAMPLES[i]);
+    return { title: DEMO.title, subtitle: DEMO.subtitle, theme: DEMO.theme, columns: DEMO.columns, rows: DEMO.rows, showCredit: true, items: items };
+  }
+
+  function normItem(it) {
+    if (!it || typeof it !== 'object') return null;
+    var name = String(it.name == null ? '' : it.name).slice(0, 40);
+    var desc = String(it.desc == null ? '' : it.desc).slice(0, 120);
+    var rarity = RARITY_IDS.indexOf(it.rarity) >= 0 ? it.rarity : 'common';
+    var atk = it.atk;
+    if (atk === '' || atk === null || atk === undefined || isNaN(Number(atk))) atk = null;
+    else atk = Math.max(0, Math.min(999, Math.round(Number(atk))));
+    var icon = (typeof it.icon === 'string' && sampleById(it.icon)) ? it.icon : null;
+    var src = (typeof it.src === 'string' && /^data:image\//.test(it.src)) ? it.src : null;
+    if (!name && !desc && !icon && !src && atk === null && rarity === 'common') return null;
+    return { name: name, rarity: rarity, atk: atk, desc: desc, icon: icon, src: src };
+  }
+
+  function normState(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var cols = [3, 4, 5].indexOf(+raw.columns) >= 0 ? +raw.columns : 4;
+    var rows = [2, 3, 4, 5].indexOf(+raw.rows) >= 0 ? +raw.rows : 3;
+    var size = cols * rows;
+    var items = new Array(size).fill(null);
+    var srcItems = Array.isArray(raw.items) ? raw.items : [];
+    for (var i = 0; i < Math.min(size, srcItems.length); i++) items[i] = normItem(srcItems[i]);
+    return {
+      title: String(raw.title == null ? '' : raw.title).slice(0, 42),
+      subtitle: String(raw.subtitle == null ? '' : raw.subtitle).slice(0, 60),
+      theme: THEMES[raw.theme] ? raw.theme : 'obsidian',
+      columns: cols, rows: rows,
+      showCredit: raw.showCredit !== false,
+      items: items
+    };
+  }
+
+  function serialize() { return JSON.stringify(state); }
+  function filledCount() { var n = 0; for (var i = 0; i < state.items.length; i++) if (state.items[i]) n++; return n; }
+  function sheetHeight(rows) { return L.padTop + L.headH + rows * L.cardH + (rows - 1) * L.gap + L.footGap + L.footH + L.padBottom; }
+
+  /* ---------------------------------------------------------------
+     History (undo / redo)
+     --------------------------------------------------------------- */
+  function updateToolbar() {
+    $('undoBtn').disabled = histPos <= 0;
+    $('redoBtn').disabled = histPos >= history.length - 1;
+  }
+  // Structural change: push a new snapshot (unless identical to the current one)
+  function pushSnapshot(snap) {
+    typingTop = null;
+    if (history[histPos] === snap) { updateToolbar(); return; }
+    history = history.slice(0, histPos + 1);
+    history.push(snap);
+    if (history.length > 60) history.shift();
+    histPos = history.length - 1;
+    updateToolbar();
+  }
+  // Typing change: reuse / replace the top snapshot created during this focus session
+  function bumpHistory(snap) {
+    if (typingTop !== null && typingTop === histPos && typingTop === history.length - 1) {
+      history[typingTop] = snap;
+    } else {
+      history = history.slice(0, histPos + 1);
+      history.push(snap);
+      if (history.length > 60) history.shift();
+      histPos = history.length - 1;
+      typingTop = histPos;
+    }
+    updateToolbar();
+  }
+  function restoreFromHistory() {
+    typingTop = null;
+    state = JSON.parse(history[histPos]);
+    if (selected !== null && selected >= state.items.length) selected = null;
+    syncControls();
+    renderSheet();
+    renderEditor();
+    save();
+  }
+  function undo() { if (histPos > 0) { histPos--; restoreFromHistory(); toast('Undone'); } }
+  function redo() { if (histPos < history.length - 1) { histPos++; restoreFromHistory(); toast('Redone'); } }
+
+  /* ---------------------------------------------------------------
+     Persistence
+     --------------------------------------------------------------- */
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(STORAGE_KEY, serialize()); }
+      catch (e) { toast('Browser storage is full — download your JSON to keep this sheet.'); }
+    }, 250);
+  }
+
+  /* ---------------------------------------------------------------
+     Toast
+     --------------------------------------------------------------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------------------------------------------------------------
+     Sheet preview rendering (DOM)
+     --------------------------------------------------------------- */
+  var sheetEl, gridEl, sheetTitleEl, sheetSubEl, sheetMetaEl, sheetCreditEl, sheetDateEl, sheetViewport, sheetScaler;
+
+  function applyThemeVars() {
+    var T = THEMES[state.theme];
+    var s = sheetEl.style;
+    s.setProperty('--bg1', T.bg1);
+    s.setProperty('--bg2', T.bg2);
+    s.setProperty('--glow1', rgba(T.glow1, T.glow1A));
+    s.setProperty('--glow2', rgba(T.glow2, T.glow2A));
+    s.setProperty('--ink', T.ink);
+    s.setProperty('--ink-soft', T.inkSoft);
+    s.setProperty('--muted', T.muted);
+    s.setProperty('--accent', T.accent);
+    s.setProperty('--accent-soft', T.accentSoft);
+    s.setProperty('--card-1', T.card1);
+    s.setProperty('--card-2', T.card2);
+    s.setProperty('--card-border', T.cardBorder);
+    s.setProperty('--frame', T.frame);
+    s.setProperty('--chip-bg', T.chipBg);
+    s.setProperty('--chip-border', T.chipBorder);
+    s.setProperty('--chip-ink', T.chipInk);
+    s.setProperty('--pill-bg', T.pillBg);
+    s.setProperty('--pill-border', T.pillBorder);
+    s.setProperty('--empty-bg-1', T.emptyBg1);
+    s.setProperty('--empty-bg-2', T.emptyBg2);
+    s.setProperty('--empty-border', T.emptyBorder);
+    s.setProperty('--shadow', T.shadow);
+    RARITIES.forEach(function (r) {
+      var c = T.rarity[r.id];
+      s.setProperty('--r-' + r.id, c);
+      s.setProperty('--r-' + r.id + '-border', rgba(c, 0.60));
+      s.setProperty('--r-' + r.id + '-glow', rgba(c, 0.20));
+      s.setProperty('--r-' + r.id + '-glow-strong', rgba(c, 0.30));
+    });
+  }
+
+  function iconSrc(item) {
+    if (item.src) return item.src;
+    if (item.icon) { var s = sampleById(item.icon); if (s) return s.src; }
+    return null;
+  }
+
+  function buildSlot(i, item) {
+    var el = document.createElement('div');
+    el.className = 'slot ' + (item ? 'filled' : 'empty') + (selected === i ? ' selected' : '');
+    el.dataset.i = String(i);
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-pressed', selected === i ? 'true' : 'false');
+
+    if (item) {
+      var r = RARITY_LABEL[item.rarity] ? item.rarity : 'common';
+      el.style.setProperty('--r', 'var(--r-' + r + ')');
+      el.style.setProperty('--r-border', 'var(--r-' + r + '-border)');
+      el.style.setProperty('--r-glow', 'var(--r-' + r + '-glow)');
+      el.style.setProperty('--r-glow-strong', 'var(--r-' + r + '-glow-strong)');
+      var atkPart = (item.atk !== null && item.atk !== undefined) ? ', ATK ' + item.atk : '';
+      el.setAttribute('aria-label', 'Slot ' + (i + 1) + ': ' + (item.name || 'Unnamed Item') + ', ' + RARITY_LABEL[r] + atkPart);
+      el.draggable = true;
+    } else {
+      el.setAttribute('aria-label', 'Slot ' + (i + 1) + ': empty');
+    }
+
+    // top row: number + ATK pill
+    var top = document.createElement('div'); top.className = 'slot-top';
+    var num = document.createElement('span'); num.className = 'slot-num'; num.textContent = pad2(i + 1);
+    top.appendChild(num);
+    if (item && item.atk !== null && item.atk !== undefined) {
+      var pill = document.createElement('span'); pill.className = 'atk-pill'; pill.textContent = 'ATK ' + item.atk;
+      top.appendChild(pill);
+    }
+    el.appendChild(top);
+
+    // icon
+    var iconBox = document.createElement('div'); iconBox.className = 'slot-icon';
+    var src = item ? iconSrc(item) : null;
+    if (item && src) {
+      var img = document.createElement('img'); img.src = src; img.alt = ''; img.draggable = false;
+      iconBox.appendChild(img);
+    } else if (item) {
+      var ph = document.createElement('span'); ph.className = 'icon-ph';
+      iconBox.appendChild(ph);
+    } else {
+      var plus = document.createElement('span'); plus.className = 'empty-plus';
+      iconBox.appendChild(plus);
+    }
+    el.appendChild(iconBox);
+
+    // name
+    var name = document.createElement('div'); name.className = 'slot-name';
+    if (item) {
+      name.textContent = item.name || 'Unnamed Item';
+      if (!item.name) name.classList.add('placeholder');
+    } else {
+      name.textContent = 'Empty Slot';
+      name.classList.add('empty-name');
+    }
+    el.appendChild(name);
+
+    // rarity + description
+    if (item) {
+      var rr = document.createElement('div'); rr.className = 'slot-rarity';
+      rr.textContent = RARITY_LABEL[RARITY_LABEL[item.rarity] ? item.rarity : 'common'];
+      el.appendChild(rr);
+      var dd = document.createElement('div'); dd.className = 'slot-desc';
+      dd.textContent = item.desc || '';
+      el.appendChild(dd);
+      // clear button
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'slot-x'; x.title = 'Clear slot'; x.textContent = '×';
+      x.setAttribute('aria-label', 'Clear slot ' + (i + 1)); x.draggable = false;
+      x.addEventListener('click', function (ev) { ev.stopPropagation(); clearSlot(i); });
+      el.appendChild(x);
+    } else {
+      var ed = document.createElement('div'); ed.className = 'slot-desc empty-desc';
+      ed.textContent = 'Drop an icon or click to add';
+      el.appendChild(ed);
+    }
+
+    // events
+    el.addEventListener('click', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('.slot-x')) return;
+      selectSlot(i);
+    });
+    el.addEventListener('keydown', function (ev) {
+      if (ev.target !== el) return;
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectSlot(i); }
+    });
+    el.addEventListener('dragstart', function (ev) {
+      if (!item) { ev.preventDefault(); return; }
+      dragIndex = i;
+      try {
+        ev.dataTransfer.setData('text/plain', 'slot:' + i);
+        ev.dataTransfer.effectAllowed = 'move';
+        var im = iconBox.querySelector('img');
+        if (im) ev.dataTransfer.setDragImage(im, 70, 70);
+      } catch (e) {}
+      el.classList.add('dragging');
+    });
+    el.addEventListener('dragend', function () {
+      dragIndex = null;
+      el.classList.remove('dragging');
+      clearDropHover();
+    });
+    el.addEventListener('dragover', function (ev) {
+      ev.preventDefault();
+      try { ev.dataTransfer.dropEffect = dragIndex !== null ? 'move' : 'copy'; } catch (e) {}
+      el.classList.add('drop-hover');
+    });
+    el.addEventListener('dragleave', function (ev) {
+      if (!el.contains(ev.relatedTarget)) el.classList.remove('drop-hover');
+    });
+    el.addEventListener('drop', function (ev) {
+      ev.preventDefault();
+      el.classList.remove('drop-hover');
+      var data = '';
+      try { data = ev.dataTransfer.getData('text/plain') || ''; } catch (e) {}
+      var m = /^(lib|slot):(.+)$/.exec(data);
+      if (!m) return;
+      if (m[1] === 'lib') { placeSampleAt(i, m[2]); }
+      else {
+        var from = parseInt(m[2], 10);
+        if (!isNaN(from) && from !== i) swapSlots(from, i);
+      }
+    });
+    return el;
+  }
+
+  function clearDropHover() {
+    var nodes = gridEl.querySelectorAll('.slot.drop-hover');
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove('drop-hover');
+  }
+
+  function refreshMeta() {
+    sheetMetaEl.textContent = filledCount() + ' / ' + state.items.length + ' SLOTS FILLED';
+  }
+
+  function updateSlotNode(i) {
+    var old = gridEl.children[i];
+    if (!old) return;
+    gridEl.replaceChild(buildSlot(i, state.items[i]), old);
+  }
+
+  function updateSelectionClasses() {
+    for (var i = 0; i < gridEl.children.length; i++) {
+      var node = gridEl.children[i];
+      node.classList.toggle('selected', selected === i);
+      node.setAttribute('aria-pressed', selected === i ? 'true' : 'false');
+    }
+  }
+
+  function renderSheet() {
+    if (selected !== null && selected >= state.items.length) selected = null;
+    sheetEl.style.height = sheetHeight(state.rows) + 'px';
+    applyThemeVars();
+    sheetTitleEl.textContent = state.title;
+    sheetSubEl.textContent = state.subtitle;
+    refreshMeta();
+    sheetCreditEl.textContent = state.showCredit ? 'Loot Sheet Builder · subeenstudio.itch.io' : '';
+    sheetDateEl.textContent = formatDate(new Date());
+    gridEl.style.gridTemplateColumns = 'repeat(' + state.columns + ', minmax(0, 1fr))';
+    gridEl.innerHTML = '';
+    for (var i = 0; i < state.items.length; i++) gridEl.appendChild(buildSlot(i, state.items[i]));
+    fitSheet();
+    updateToolbar();
+  }
+
+  function fitSheet() {
+    var vw = sheetViewport.clientWidth;
+    if (!vw) return;
+    var H = sheetHeight(state.rows);
+    var s = Math.min(1, vw / L.W);
+    sheetScaler.style.transform = 'scale(' + s + ')';
+    sheetScaler.style.left = Math.max(0, (vw - L.W * s) / 2) + 'px';
+    sheetViewport.style.height = Math.round(H * s) + 'px';
+  }
+
+  /* ---------------------------------------------------------------
+     Selection + editing
+     --------------------------------------------------------------- */
+  function selectSlot(i) {
+    selected = i;
+    typingTop = null;
+    updateSelectionClasses();
+    renderEditor();
+  }
+
+  function ensureItem() {
+    if (selected === null) return null;
+    if (!state.items[selected]) state.items[selected] = { name: '', rarity: 'common', atk: null, desc: '', icon: null, src: null };
+    return state.items[selected];
+  }
+
+  function clearSlot(i) {
+    if (!state.items[i]) return;
+    state.items[i] = null;
+    pushSnapshot(serialize());
+    updateSlotNode(i);
+    refreshMeta();
+    if (selected === i) renderEditor();
+    save();
+  }
+
+  function clearAll() {
+    if (filledCount() === 0) { toast('Sheet is already empty'); return; }
+    for (var i = 0; i < state.items.length; i++) state.items[i] = null;
+    pushSnapshot(serialize());
+    renderSheet();
+    renderEditor();
+    save();
+    toast('Sheet cleared — press Ctrl+Z to undo');
+  }
+
+  function placeSampleAt(i, id) {
+    var s = sampleById(id);
+    if (!s) return;
+    state.items[i] = sampleToItem(s);
+    selected = i;
+    typingTop = null;
+    pushSnapshot(serialize());
+    updateSlotNode(i);
+    updateSelectionClasses();
+    refreshMeta();
+    renderEditor();
+    save();
+  }
+
+  function placeSampleFromLibrary(id) {
+    var s = sampleById(id);
+    if (!s) return;
+    var target = selected;
+    if (target === null) {
+      for (var i = 0; i < state.items.length; i++) { if (!state.items[i]) { target = i; break; } }
+    }
+    if (target === null || target === undefined || target === -1) {
+      toast('All slots are full — select a slot to replace, or clear one first.');
+      return;
+    }
+    state.items[target] = sampleToItem(s);
+    selected = target;
+    typingTop = null;
+    pushSnapshot(serialize());
+    updateSlotNode(target);
+    updateSelectionClasses();
+    refreshMeta();
+    renderEditor();
+    save();
+  }
+
+  function swapSlots(a, b) {
+    var t = state.items[a];
+    state.items[a] = state.items[b];
+    state.items[b] = t;
+    selected = b;
+    typingTop = null;
+    pushSnapshot(serialize());
+    updateSlotNode(a);
+    updateSlotNode(b);
+    updateSelectionClasses();
+    refreshMeta();
+    renderEditor();
+    save();
+  }
+
+  function rollLoot() {
+    var empties = [];
+    for (var i = 0; i < state.items.length; i++) if (!state.items[i]) empties.push(i);
+    if (!empties.length) { toast('No empty slots to roll — clear a slot first.'); return; }
+    // shuffled deck of samples so the first few rolls do not repeat
+    var deck = SAMPLES.slice();
+    for (var k = deck.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var tmp = deck[k]; deck[k] = deck[j]; deck[j] = tmp; }
+    var d = 0;
+    for (var e = 0; e < empties.length; e++) {
+      state.items[empties[e]] = sampleToItem(deck[d % deck.length]);
+      d++;
+    }
+    typingTop = null;
+    pushSnapshot(serialize());
+    renderSheet();
+    if (selected !== null) renderEditor();
+    save();
+    toast('Rolled ' + empties.length + ' loot item' + (empties.length > 1 ? 's' : ''));
+  }
+
+  function setLayout(cols, rows) {
+    if (cols === state.columns && rows === state.rows) return;
+    var size = cols * rows;
+    var old = state.items;
+    var items = new Array(size).fill(null);
+    for (var i = 0; i < Math.min(size, old.length); i++) items[i] = old[i];
+    var dropped = 0;
+    for (var k = size; k < old.length; k++) if (old[k]) dropped++;
+    state.columns = cols; state.rows = rows; state.items = items;
+    if (selected !== null && selected >= size) selected = null;
+    typingTop = null;
+    pushSnapshot(serialize());
+    renderSheet();
+    renderEditor();
+    save();
+    if (dropped > 0) toast(dropped + ' item' + (dropped > 1 ? 's' : '') + ' in removed slots were dropped — Ctrl+Z to undo.');
+  }
+
+  /* ---------------------------------------------------------------
+     Editor panel
+     --------------------------------------------------------------- */
+  var edEmpty, edForm, edSlotBadge, edName, edAtk, edDesc, edRarity, edIconPreview, edRemoveIconBtn;
+
+  function renderEditor() {
+    if (selected === null || selected >= state.items.length) {
+      edEmpty.hidden = false; edForm.hidden = true;
+      return;
+    }
+    edEmpty.hidden = true; edForm.hidden = false;
+    var item = state.items[selected];
+    var r = item && RARITY_LABEL[item.rarity] ? item.rarity : 'common';
+    edSlotBadge.textContent = 'SLOT ' + pad2(selected + 1) + ' · ' + RARITY_LABEL[r].toUpperCase();
+    edName.value = item ? (item.name || '') : '';
+    edAtk.value = (item && item.atk !== null && item.atk !== undefined) ? String(item.atk) : '';
+    edDesc.value = item ? (item.desc || '') : '';
+    var pills = edRarity.children;
+    for (var i = 0; i < pills.length; i++) {
+      var on = pills[i].dataset.rarity === r;
+      pills[i].classList.toggle('active', on);
+      pills[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    // icon preview
+    edIconPreview.innerHTML = '';
+    var src = item ? iconSrc(item) : null;
+    if (src) {
+      var img = document.createElement('img'); img.src = src; img.alt = 'Selected item icon';
+      edIconPreview.appendChild(img);
+    } else {
+      edIconPreview.textContent = 'No icon';
+    }
+    edRemoveIconBtn.disabled = !src;
+  }
+
+  function afterEditorEdit() {
+    if (selected === null) return;
+    updateSlotNode(selected);
+    refreshMeta();
+    bumpHistory(serialize());
+    save();
+  }
+
+  /* ---------------------------------------------------------------
+     Library + theme swatches + sync
+     --------------------------------------------------------------- */
+  function renderLibrary() {
+    var lib = $('library');
+    lib.innerHTML = '';
+    SAMPLES.forEach(function (s) {
+      var d = document.createElement('div');
+      d.className = 'lib-item';
+      d.draggable = true;
+      d.dataset.icon = s.id;
+      d.title = s.name + ' · ' + RARITY_LABEL[s.rarity] + ' · ATK ' + s.atk + ' — drag onto a slot, or click to place';
+      d.style.setProperty('--r', PAGE_RARITY[s.rarity] || '#a3b1c6');
+      d.style.setProperty('--r-soft', rgba(PAGE_RARITY[s.rarity] || '#a3b1c6', 0.22));
+      d.setAttribute('role', 'button');
+      d.setAttribute('tabindex', '0');
+      d.setAttribute('aria-label', 'Place ' + s.name);
+      var img = document.createElement('img'); img.src = s.src; img.alt = s.name; img.draggable = false;
+      d.appendChild(img);
+      var dot = document.createElement('span'); dot.className = 'lib-dot'; d.appendChild(dot);
+      d.addEventListener('click', function () { placeSampleFromLibrary(s.id); });
+      d.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); placeSampleFromLibrary(s.id); }
+      });
+      d.addEventListener('dragstart', function (ev) {
+        dragIndex = null;
+        try {
+          ev.dataTransfer.setData('text/plain', 'lib:' + s.id);
+          ev.dataTransfer.effectAllowed = 'copy';
+        } catch (e) {}
+      });
+      lib.appendChild(d);
+    });
+  }
+
+  function renderThemeSwatches() {
+    var wrap = $('themeWrap');
+    wrap.innerHTML = '';
+    THEME_IDS.forEach(function (id) {
+      var T = THEMES[id];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'theme-swatch'; b.dataset.theme = id;
+      var sw = document.createElement('span'); sw.className = 'sw';
+      sw.style.background = 'linear-gradient(135deg, ' + T.bg1 + ' 0%, ' + T.bg2 + ' 55%, ' + T.accent + ' 100%)';
+      b.appendChild(sw);
+      b.appendChild(document.createTextNode(T.label));
+      b.addEventListener('click', function () {
+        if (state.theme === id) return;
+        state.theme = id;
+        typingTop = null;
+        pushSnapshot(serialize());
+        renderThemeSwatches();
+        renderSheet();
+        save();
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderRarityPills() {
+    var wrap = $('edRarity');
+    wrap.innerHTML = '';
+    RARITIES.forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'rarity-pill'; b.dataset.rarity = r.id;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+      b.style.setProperty('--rc', PAGE_RARITY[r.id]);
+      b.style.setProperty('--rc-soft', rgba(PAGE_RARITY[r.id], 0.16));
+      var dot = document.createElement('i'); b.appendChild(dot);
+      b.appendChild(document.createTextNode(r.label));
+      b.addEventListener('click', function () {
+        var item = ensureItem(); if (!item) return;
+        item.rarity = r.id;
+        typingTop = null;
+        pushSnapshot(serialize());
+        updateSlotNode(selected);
+        renderEditor();
+        save();
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function syncControls() {
+    $('titleInput').value = state.title;
+    $('subInput').value = state.subtitle;
+    $('colSel').value = String(state.columns);
+    $('rowSel').value = String(state.rows);
+    $('creditChk').checked = !!state.showCredit;
+    var sw = $('themeWrap').children;
+    for (var i = 0; i < sw.length; i++) sw[i].classList.toggle('active', sw[i].dataset.theme === state.theme);
+  }
+
+  /* ---------------------------------------------------------------
+     Import / export JSON
+     --------------------------------------------------------------- */
+  function slug() {
+    var s = (state.title || 'loot-sheet').toLowerCase();
+    try { s = s.normalize('NFKD'); } catch (e) {}
+    s = s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    return s || 'loot-sheet';
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function exportJSON() {
+    var payload = {
+      app: 'loot-sheet-builder',
+      version: 1,
+      title: state.title,
+      subtitle: state.subtitle,
+      theme: state.theme,
+      columns: state.columns,
+      rows: state.rows,
+      showCredit: state.showCredit,
+      exportedAt: new Date().toISOString(),
+      items: state.items.map(function (it) {
+        return it ? { name: it.name, rarity: it.rarity, atk: it.atk, desc: it.desc, icon: it.icon || null, src: it.src || null } : null;
+      })
+    };
+    downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), slug() + '.json');
+    toast('JSON exported — ' + slug() + '.json');
+  }
+
+  function importJSONText(text) {
+    var raw = JSON.parse(text);
+    var next = normState(raw);
+    if (!next) throw new Error('invalid');
+    state = next;
+    selected = null;
+    typingTop = null;
+    history = history.slice(0, histPos + 1);
+    history.push(serialize());
+    if (history.length > 60) history.shift();
+    histPos = history.length - 1;
+    syncControls();
+    renderSheet();
+    renderEditor();
+    save();
+  }
+
+  /* ---------------------------------------------------------------
+     Canvas PNG export  (mirrors the DOM preview 1:1 at 1200px logical width)
+     --------------------------------------------------------------- */
+  function loadImageInto(cache, key, src) {
+    return new Promise(function (resolve) {
+      var existing = cache[key];
+      if (existing && existing.complete && existing.naturalWidth) return resolve(existing);
+      var img = new Image();
+      img.onload = function () { cache[key] = img; resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = src;
+    });
+  }
+
+  function ensureImages() {
+    var jobs = SAMPLES.map(function (s) { return loadImageInto(iconImages, s.id, s.src); });
+    for (var i = 0; i < state.items.length; i++) {
+      var it = state.items[i];
+      if (it && it.src) jobs.push(loadImageInto(customImages, it.src, it.src));
+    }
+    return Promise.all(jobs);
+  }
+
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function spacedWidth(ctx, text, spacing) {
+    var w = 0;
+    for (var i = 0; i < text.length; i++) w += ctx.measureText(text[i]).width + spacing;
+    return Math.max(0, w - spacing);
+  }
+
+  function drawSpaced(ctx, text, x, y, spacing) {
+    // caller sets textAlign = 'left' and textBaseline = 'middle'; x is the left edge
+    var cx = x;
+    for (var i = 0; i < text.length; i++) {
+      ctx.fillText(text[i], cx, y);
+      cx += ctx.measureText(text[i]).width + spacing;
+    }
+  }
+
+  function ellipsize(ctx, text, maxWidth) {
+    if (!text) return '';
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    var t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxWidth) t = t.slice(0, -1);
+    return t.replace(/\s+$/, '') + '…';
+  }
+
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    text = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!text) return [];
+    var out = [];
+    var cur = '';
+    function flush() { if (cur) { out.push(cur); cur = ''; } }
+    var tokens = text.split(' ');
+    for (var ti = 0; ti < tokens.length; ti++) {
+      var tok = tokens[ti];
+      if (ctx.measureText(tok).width > maxWidth) {
+        // break a too-long token (e.g. CJK or a URL) by character
+        var parts = [];
+        var seg = '';
+        for (var ci = 0; ci < tok.length; ci++) {
+          var ch = tok[ci];
+          if (seg && ctx.measureText(seg + ch).width > maxWidth) { parts.push(seg); seg = ch; }
+          else seg += ch;
+        }
+        if (seg) parts.push(seg);
+        for (var k = 0; k < parts.length; k++) {
+          if (k === 0 && cur) {
+            var test0 = cur + ' ' + parts[k];
+            if (ctx.measureText(test0).width <= maxWidth) { cur = test0; continue; }
+          }
+          if (k === 0 && !cur) { cur = parts[k]; continue; }
+          flush();
+          cur = parts[k];
+        }
+        continue;
+      }
+      if (!cur) { cur = tok; continue; }
+      var test = cur + ' ' + tok;
+      if (ctx.measureText(test).width <= maxWidth) cur = test;
+      else { flush(); cur = tok; }
+    }
+    flush();
+    if (out.length <= maxLines) return out;
+    var res = out.slice(0, maxLines);
+    var last = res[maxLines - 1];
+    while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+    res[maxLines - 1] = last.replace(/\s+$/, '') + '…';
+    return res;
+  }
+
+  function drawCardCanvas(ctx, x, y, w, h, item, index, T) {
+    var cx = x + w / 2;
+    var icy = y + 106;
+
+    if (!item) {
+      // --- empty slot ---
+      ctx.save();
+      ctx.shadowColor = T.shadow; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+      ctx.fillStyle = T.emptyBg;
+      rr(ctx, x, y, w, h, 14); ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      rr(ctx, x, y, w, h, 14);
+      ctx.strokeStyle = T.emptyBorder; ctx.lineWidth = 1.5; ctx.setLineDash([7, 6]); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = '600 12px ' + SANS; ctx.fillStyle = T.muted; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      drawSpaced(ctx, pad2(index + 1), x + 14, y + 24, 1);
+
+      // dashed circle + plus
+      ctx.strokeStyle = T.emptyBorder; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(cx, icy, 37, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = T.muted; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, icy); ctx.lineTo(cx + 12, icy);
+      ctx.moveTo(cx, icy - 12); ctx.lineTo(cx, icy + 12);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.font = '600 16px ' + SERIF; ctx.fillStyle = T.muted;
+      ctx.fillText('Empty Slot', cx, y + 191);
+      ctx.font = '400 12.5px ' + SANS;
+      ctx.fillText('Drop an icon or click to add', cx, y + 252);
+      ctx.restore();
+      return;
+    }
+
+    var rc = T.rarity[item.rarity] || T.rarity.common;
+
+    // base card fill with soft shadow
+    ctx.save();
+    ctx.shadowColor = T.shadow; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, T.card1); g.addColorStop(1, T.card2);
+    ctx.fillStyle = g;
+    rr(ctx, x, y, w, h, 14); ctx.fill();
+    ctx.restore();
+
+    // clipped rarity glow at the top of the card
+    ctx.save();
+    rr(ctx, x, y, w, h, 14); ctx.clip();
+    var rg = ctx.createRadialGradient(cx, y + 14, 0, cx, y + 14, w * 0.8);
+    rg.addColorStop(0, rgba(rc, 0.22)); rg.addColorStop(1, rgba(rc, 0));
+    ctx.fillStyle = rg; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+
+    // rarity border
+    ctx.save();
+    rr(ctx, x, y, w, h, 14);
+    ctx.strokeStyle = rgba(rc, 0.60); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+
+    // slot number + ATK pill
+    ctx.save();
+    ctx.font = '600 12px ' + SANS; ctx.fillStyle = T.muted; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    drawSpaced(ctx, pad2(index + 1), x + 14, y + 24, 1);
+
+    if (item.atk !== null && item.atk !== undefined) {
+      var atxt = 'ATK ' + item.atk;
+      ctx.font = '700 12.5px ' + SANS;
+      var tw = ctx.measureText(atxt).width;
+      var pw = tw + 20, ph = 22;
+      var px = x + w - 14 - pw, py = y + 13;
+      rr(ctx, px, py, pw, ph, 11);
+      ctx.fillStyle = T.pillBg; ctx.fill();
+      ctx.strokeStyle = T.pillBorder; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = T.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(atxt, px + pw / 2, py + ph / 2 + 0.5);
+    }
+
+    // icon glow + icon
+    var gg = ctx.createRadialGradient(cx, icy, 0, cx, icy, 76);
+    gg.addColorStop(0, rgba(rc, 0.30)); gg.addColorStop(1, rgba(rc, 0));
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.arc(cx, icy, 76, 0, Math.PI * 2); ctx.fill();
+
+    var img = null;
+    if (item.src) img = customImages[item.src] || null;
+    else if (item.icon) img = iconImages[item.icon] || null;
+    if (img && img.complete && img.naturalWidth) {
+      var box = 140;
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var k = Math.min(box / iw, box / ih);
+      var dw = iw * k, dh = ih * k;
+      ctx.drawImage(img, cx - dw / 2, icy - dh / 2, dw, dh);
+    } else {
+      ctx.strokeStyle = T.emptyBorder; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(cx, icy, 36, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = T.muted; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, icy); ctx.lineTo(cx + 12, icy);
+      ctx.moveTo(cx, icy - 12); ctx.lineTo(cx, icy + 12);
+      ctx.stroke();
+    }
+
+    // name (2 lines max, centred)
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 17px ' + SERIF;
+    ctx.fillStyle = item.name ? T.ink : T.muted;
+    var nameLines = wrapLines(ctx, item.name || 'Unnamed Item', w - 28, 2);
+    if (nameLines[0]) ctx.fillText(nameLines[0], cx, y + 191);
+    if (nameLines[1]) ctx.fillText(nameLines[1], cx, y + 212);
+
+    // rarity label (letter-spaced)
+    ctx.font = '700 11px ' + SANS;
+    ctx.fillStyle = rc;
+    var rlabel = RARITY_LABEL[item.rarity] ? RARITY_LABEL[item.rarity].toUpperCase() : 'COMMON';
+    var rw = spacedWidth(ctx, rlabel, 1.5);
+    ctx.textAlign = 'left';
+    drawSpaced(ctx, rlabel, cx - rw / 2, y + 234, 1.5);
+
+    // description (2 lines max, centred)
+    if (item.desc) {
+      ctx.textAlign = 'center';
+      ctx.font = '400 12.5px ' + SANS;
+      ctx.fillStyle = T.inkSoft;
+      ctx.globalAlpha = 0.9;
+      var dl = wrapLines(ctx, item.desc, w - 30, 2);
+      if (dl[0]) ctx.fillText(dl[0], cx, y + 252);
+      if (dl[1]) ctx.fillText(dl[1], cx, y + 268);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  function renderSheetCanvas(scale) {
+    var W = L.W;
+    var H = sheetHeight(state.rows);
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * scale);
+    canvas.height = Math.round(H * scale);
+    var ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    var T = THEMES[state.theme];
+    var px = L.padX;
+
+    // background
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, T.bg1); g.addColorStop(1, T.bg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    var g1 = ctx.createRadialGradient(W * 0.12, -H * 0.06, 0, W * 0.12, -H * 0.06, W * 0.72);
+    g1.addColorStop(0, rgba(T.glow1, T.glow1A)); g1.addColorStop(1, rgba(T.glow1, 0));
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+    var g2 = ctx.createRadialGradient(W * 0.97, H * 1.04, 0, W * 0.97, H * 1.04, W * 0.66);
+    g2.addColorStop(0, rgba(T.glow2, T.glow2A)); g2.addColorStop(1, rgba(T.glow2, 0));
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+    // frame
+    ctx.save();
+    ctx.strokeStyle = T.frame; ctx.lineWidth = 1.5;
+    rr(ctx, 18, 18, W - 36, H - 36, 16); ctx.stroke();
+    ctx.restore();
+
+    // header
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = T.ink;
+    ctx.font = '700 42px ' + SERIF;
+    ctx.fillText(ellipsize(ctx, state.title || '', 860), px, L.padTop + 23);
+
+    ctx.fillStyle = T.muted;
+    ctx.font = '400 17px ' + SANS;
+    ctx.fillText(ellipsize(ctx, state.subtitle || '', 860), px, L.padTop + 61);
+
+    // header chip
+    var chipText = filledCount() + ' / ' + state.items.length + ' SLOTS FILLED';
+    ctx.font = '700 12.5px ' + SANS;
+    var ctw = spacedWidth(ctx, chipText, 1.4);
+    var cw = ctw + 28, ch = 30;
+    var cxp = W - px - cw, cyp = L.padTop + 10;
+    ctx.save();
+    rr(ctx, cxp, cyp, cw, ch, 15);
+    ctx.fillStyle = T.chipBg; ctx.fill();
+    ctx.strokeStyle = T.chipBorder; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = T.chipInk;
+    ctx.textAlign = 'left';
+    drawSpaced(ctx, chipText, cxp + 14, cyp + ch / 2 + 0.5, 1.4);
+    ctx.restore();
+
+    // divider
+    var dg = ctx.createLinearGradient(px, 0, px + (W - 2 * px) * 0.9, 0);
+    dg.addColorStop(0, rgba(T.accent, 0.9)); dg.addColorStop(1, rgba(T.accent, 0));
+    ctx.fillStyle = dg;
+    ctx.fillRect(px, L.padTop + 96, W - 2 * px, 2);
+
+    // grid
+    var cols = state.columns, rows = state.rows;
+    var cardW = (W - 2 * px - (cols - 1) * L.gap) / cols;
+    var gridTop = L.padTop + L.headH;
+    for (var i = 0; i < state.items.length; i++) {
+      var c = i % cols, r = Math.floor(i / cols);
+      var x = px + c * (cardW + L.gap);
+      var y = gridTop + r * (L.cardH + L.gap);
+      drawCardCanvas(ctx, x, y, cardW, L.cardH, state.items[i], i, T);
+    }
+
+    // footer
+    var gridBottom = gridTop + rows * L.cardH + (rows - 1) * L.gap;
+    var footCy = gridBottom + L.footGap + L.footH / 2;
+    ctx.font = '500 12.5px ' + SANS;
+    ctx.fillStyle = T.muted;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    if (state.showCredit) ctx.fillText('Loot Sheet Builder · subeenstudio.itch.io', px, footCy);
+    ctx.textAlign = 'right';
+    ctx.fillText(formatDate(new Date()), W - px, footCy);
+
+    return canvas;
+  }
+
+  function exportPNG() {
+    ensureImages().then(function () {
+      try {
+        var canvas = renderSheetCanvas(2);
+        canvas.toBlob(function (blob) {
+          if (!blob) { toast('PNG export failed — please try again.'); return; }
+          downloadBlob(blob, slug() + '.png');
+          toast('PNG downloaded — ' + slug() + '.png (' + canvas.width + '×' + canvas.height + ')');
+        }, 'image/png');
+      } catch (err) {
+        toast('PNG export failed: ' + (err && err.message ? err.message : 'unknown error'));
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     Custom icon upload (downscaled to 256px PNG)
+     --------------------------------------------------------------- */
+  function handleIconFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('Please choose an image file (PNG, JPG, WebP…).'); return; }
+    if (file.size > 8 * 1024 * 1024) { toast('That image is over 8 MB — please pick a smaller one.'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var MAX = 256;
+          var k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+          var cw = Math.max(1, Math.round(img.naturalWidth * k));
+          var chh = Math.max(1, Math.round(img.naturalHeight * k));
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = chh;
+          var cx2 = c.getContext('2d');
+          cx2.drawImage(img, 0, 0, cw, chh);
+          var dataUrl = c.toDataURL('image/png');
+          var item = ensureItem();
+          if (!item) return;
+          item.src = dataUrl;
+          item.icon = null;
+          customImages[dataUrl] = img;
+          typingTop = null;
+          pushSnapshot(serialize());
+          updateSlotNode(selected);
+          refreshMeta();
+          renderEditor();
+          save();
+          toast('Icon updated (' + cw + '×' + chh + ' PNG)');
+        } catch (e) {
+          toast('Could not process that image.');
+        }
+      };
+      img.onerror = function () { toast('Could not read that image file.'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ---------------------------------------------------------------
+     Wiring
+     --------------------------------------------------------------- */
+  function init() {
+    sheetEl = $('sheet'); gridEl = $('grid');
+    sheetTitleEl = $('sheetTitle'); sheetSubEl = $('sheetSub'); sheetMetaEl = $('sheetMeta');
+    sheetCreditEl = $('sheetCredit'); sheetDateEl = $('sheetDate');
+    sheetViewport = $('sheetViewport'); sheetScaler = $('sheetScaler');
+    edEmpty = $('editorEmpty'); edForm = $('editorForm'); edSlotBadge = $('edSlotBadge');
+    edName = $('edName'); edAtk = $('edAtk'); edDesc = $('edDesc');
+    edRarity = $('edRarity'); edIconPreview = $('edIconPreview'); edRemoveIconBtn = $('edRemoveIconBtn');
+
+    // load state
+    var loaded = null;
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) loaded = normState(JSON.parse(raw));
+    } catch (e) { loaded = null; }
+    state = loaded || demoState();
+    history = [serialize()];
+    histPos = 0;
+
+    renderLibrary();
+    renderThemeSwatches();
+    renderRarityPills();
+    syncControls();
+    renderSheet();
+    renderEditor();
+    updateToolbar();
+    ensureImages();
+
+    // ResizeObserver keeps the scaled preview fitted
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () { fitSheet(); }).observe(sheetViewport);
+    }
+    window.addEventListener('resize', fitSheet);
+    window.addEventListener('beforeunload', function () {
+      try { localStorage.setItem(STORAGE_KEY, serialize()); } catch (e) {}
+    });
+
+    // --- Sheet settings ---
+    var titleInput = $('titleInput'), subInput = $('subInput');
+    titleInput.addEventListener('focus', function () { typingTop = null; });
+    subInput.addEventListener('focus', function () { typingTop = null; });
+    titleInput.addEventListener('input', function () {
+      state.title = titleInput.value.slice(0, 42);
+      sheetTitleEl.textContent = state.title;
+      bumpHistory(serialize()); save();
+    });
+    subInput.addEventListener('input', function () {
+      state.subtitle = subInput.value.slice(0, 60);
+      sheetSubEl.textContent = state.subtitle;
+      bumpHistory(serialize()); save();
+    });
+    $('colSel').addEventListener('change', function () { setLayout(parseInt(this.value, 10), state.rows); syncControls(); });
+    $('rowSel').addEventListener('change', function () { setLayout(state.columns, parseInt(this.value, 10)); syncControls(); });
+    $('creditChk').addEventListener('change', function () {
+      state.showCredit = this.checked;
+      typingTop = null;
+      pushSnapshot(serialize());
+      sheetCreditEl.textContent = state.showCredit ? 'Loot Sheet Builder · subeenstudio.itch.io' : '';
+      save();
+    });
+    $('demoBtn').addEventListener('click', function () {
+      state = demoState();
+      selected = null; typingTop = null;
+      pushSnapshot(serialize());
+      syncControls(); renderSheet(); renderEditor(); save();
+      toast('Demo sheet loaded');
+    });
+
+    // --- Toolbar ---
+    $('undoBtn').addEventListener('click', undo);
+    $('redoBtn').addEventListener('click', redo);
+    $('rollBtn').addEventListener('click', rollLoot);
+    $('clearBtn').addEventListener('click', clearAll);
+    $('exportJsonBtn').addEventListener('click', exportJSON);
+    $('downloadPngBtn').addEventListener('click', exportPNG);
+    $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+    $('importFile').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        try { importJSONText(String(fr.result)); toast('JSON imported'); }
+        catch (e) { toast('Could not import that file — is it a Loot Sheet Builder JSON?'); }
+      };
+      fr.readAsText(f);
+      this.value = '';
+    });
+
+    // --- Editor fields ---
+    [edName, edAtk, edDesc].forEach(function (inp) {
+      inp.addEventListener('focus', function () { typingTop = null; });
+      inp.addEventListener('blur', function () { typingTop = null; });
+    });
+    edName.addEventListener('input', function () {
+      var it = ensureItem(); if (!it) return;
+      it.name = edName.value.slice(0, 40);
+      afterEditorEdit();
+    });
+    edAtk.addEventListener('input', function () {
+      var it = ensureItem(); if (!it) return;
+      if (edAtk.value === '') it.atk = null;
+      else it.atk = Math.max(0, Math.min(999, Math.round(Number(edAtk.value) || 0)));
+      afterEditorEdit();
+    });
+    edDesc.addEventListener('input', function () {
+      var it = ensureItem(); if (!it) return;
+      it.desc = edDesc.value.slice(0, 120);
+      afterEditorEdit();
+    });
+    $('edClearBtn').addEventListener('click', function () {
+      if (selected !== null) clearSlot(selected);
+    });
+    $('edUploadBtn').addEventListener('click', function () { $('edIconFile').click(); });
+    $('edIconFile').addEventListener('change', function () {
+      handleIconFile(this.files && this.files[0]);
+      this.value = '';
+    });
+    edRemoveIconBtn.addEventListener('click', function () {
+      if (selected === null) return;
+      var it = state.items[selected]; if (!it) return;
+      it.src = null; it.icon = null;
+      typingTop = null;
+      pushSnapshot(serialize());
+      updateSlotNode(selected);
+      renderEditor();
+      save();
+    });
+
+    // --- Global keyboard shortcuts ---
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+      var key = (e.key || '').toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && key === 'z') {
+        if (typing) return;
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && key === 'y') {
+        if (typing) return;
+        e.preventDefault(); redo(); return;
+      }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (selected !== null && (e.key === 'Delete' || e.key === 'Backspace')) {
+        e.preventDefault(); clearSlot(selected); return;
+      }
+      if (selected !== null) {
+        var d = null;
+        if (e.key === 'ArrowRight') d = 1;
+        else if (e.key === 'ArrowLeft') d = -1;
+        else if (e.key === 'ArrowDown') d = state.columns;
+        else if (e.key === 'ArrowUp') d = -state.columns;
+        if (d !== null) {
+          var n = selected + d;
+          if (n >= 0 && n < state.items.length) { e.preventDefault(); selectSlot(n); }
+        }
+      }
+    });
+
+    // debug hook (also handy for automated checks)
+    window.addEventListener('error', function (e) { window.__lootError = String(e.message || (e.error && e.error.message) || e.error); });
+    window.LootSheet = {
+      getState: function () { return state; },
+      select: selectSlot,
+      exportPNG: exportPNG,
+      exportJSON: exportJSON,
+      rollLoot: rollLoot,
+      renderSheetCanvas: renderSheetCanvas,
+      ensureImages: ensureImages
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
